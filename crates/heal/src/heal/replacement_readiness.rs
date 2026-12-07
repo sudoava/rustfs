@@ -477,6 +477,7 @@ mod tests {
                     ],
                     async {
                         assert!(!directory_backed_replacement_fallback_enabled());
+                        new_disk(&target_endpoint, &options).await?;
                         let identities = probe_replacement_mounts(std::slice::from_ref(&disk), &[])
                             .await
                             .expect("data directory on its configured independent mount should be admitted");
@@ -487,6 +488,10 @@ mod tests {
                         run_command("umount", &["-l", &path_to_string(&target, "replacement mount")?])?;
                         assert!(!auto_replacement_target_ready(&disk, &[]).await);
 
+                        assert!(matches!(
+                            new_disk(&target_endpoint, &options).await,
+                            Err(rustfs_ecstore::disk::error::Error::VolumeNotFound)
+                        ));
                         assert!(
                             matches!(
                                 new_disk(&endpoint, &options).await,
